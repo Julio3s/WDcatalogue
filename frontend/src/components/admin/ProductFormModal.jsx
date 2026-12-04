@@ -8,6 +8,7 @@ import { Modal } from '../Modal';
 
 const EMPTY_FORM = {
   name: '',
+  price: '',
   description: '',
   category: '',
   is_active: true,
@@ -78,6 +79,7 @@ export function ProductFormModal({
     if (product) {
       setForm({
         name: product.name || '',
+        price: product.price != null ? String(product.price) : '',
         description: product.description || '',
         category: product.category ? String(product.category) : '',
         is_active: Boolean(product.is_active),
@@ -391,6 +393,19 @@ export function ProductFormModal({
             value={form.description}
             onChange={handleChange('description')}
             className="min-h-28 rounded-[8px] border border-[#E0DBD5] px-3 py-3 outline-none transition focus:border-accent"
+          />
+        </label>
+
+        <label className="flex flex-col gap-2 text-sm font-medium text-text-dark">
+          <span>Prix (non affiché au catalogue)</span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            value={form.price}
+            onChange={handleChange('price')}
+            className="h-11 rounded-[8px] border border-[#E0DBD5] px-3 outline-none transition focus:border-accent"
           />
         </label>
 

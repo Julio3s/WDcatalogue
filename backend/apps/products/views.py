@@ -2,7 +2,7 @@ import json
 import logging
 
 from decouple import config
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, Value, CharField
 from django.db.models.functions import Concat, Lower
 from django.http import HttpResponse
@@ -285,13 +285,22 @@ def admin_products(request):
     serializer = ProductAdminSerializer(data=payload, context={'request': request})
     if serializer.is_valid():
         try:
-            product = serializer.save()
+            # Product creation also writes related images and models. Keep all of
+            # those writes in one transaction so a related-row conflict cannot
+            # leave behind a product that makes the next attempt look duplicate.
+            with transaction.atomic():
+                product = serializer.save()
             logger.info(f'Admin product created successfully: id={product.id} slug={product.slug}')
             return Response(ProductAdminSerializer(product, context={'request': request}).data, status=status.HTTP_201_CREATED)
-        except IntegrityError as e:
-            logger.error(f'IntegrityError during admin product creation: {e}')
+        except IntegrityError:
+            logger.exception('IntegrityError during admin product creation')
             return Response(
-                {'detail': 'A product with the same name or slug already exists'},
+                {
+                    'detail': (
+                        'The product could not be saved because one or more submitted '
+                        'values conflict with an existing record.'
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
     logger.warning(f'Admin product creation validation failed: {serializer.errors}')

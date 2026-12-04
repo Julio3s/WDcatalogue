@@ -17,6 +17,7 @@ function buildProductFormData(payload) {
   const formData = new FormData();
 
   appendField(formData, 'name', payload.name);
+  appendField(formData, 'price', payload.price);
   appendField(formData, 'description', payload.description);
   appendField(formData, 'category', payload.category || '');
   appendField(formData, 'is_active', payload.is_active);

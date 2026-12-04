@@ -225,7 +225,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'slug', 'description',
+            'id', 'name', 'price', 'slug', 'description',
             'image', 'image_url', 'images', 'images_data',
             'category', 'category_name', 'category_slug',
             'is_active', 'is_featured', 'is_customizable', 'customization_hint',
@@ -255,6 +255,18 @@ class ProductAdminSerializer(serializers.ModelSerializer):
             if existing:
                 logger.warning(f'Product creation blocked: duplicate name "{attrs["name"]}" (existing id={existing.id})')
                 raise serializers.ValidationError({'name': 'A product with this name already exists.'})
+
+        models_data = attrs.get('models_data')
+        if models_data:
+            model_values = [
+                str(item.get('model_value', '')).strip()
+                for item in self._parse_models_data(models_data)
+                if isinstance(item, dict) and item.get('model_value')
+            ]
+            if len(model_values) != len(set(model_values)):
+                raise serializers.ValidationError(
+                    {'models_data': 'Model values must be unique within a product.'}
+                )
         return attrs
 
     def create(self, validated_data):
