@@ -225,7 +225,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'price', 'slug', 'description',
+            'id', 'name', 'price', 'stock', 'slug', 'description',
             'image', 'image_url', 'images', 'images_data',
             'category', 'category_name', 'category_slug',
             'is_active', 'is_featured', 'is_customizable', 'customization_hint',
